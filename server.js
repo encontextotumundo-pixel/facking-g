@@ -160,4 +160,21 @@ app.get('/bin/:bin', async (req, res) => {
   }
 });
 
-app.listen(PORT, () => console.log(`BIN Proxy listening on :${PORT}`));
+app.listen(PORT, () => {
+  console.log(`BIN Proxy listening on :${PORT}`);
+
+  // Auto-ping: evita que Render free tier duerma el servicio
+  const selfUrl = process.env.RENDER_EXTERNAL_URL;
+  const pingMs  = parseInt(process.env.PING_INTERVAL_MS || '5000', 10);
+
+  if (selfUrl) {
+    setInterval(() => {
+      fetch(`${selfUrl}/health`)
+        .then(r => { if (!r.ok) console.warn('[autopong] status inesperado:', r.status); })
+        .catch(e => console.warn('[autopong] error:', e.message));
+    }, pingMs);
+    console.log(`[autopong] activo cada ${pingMs / 1000}s → ${selfUrl}/health`);
+  } else {
+    console.log('[autopong] RENDER_EXTERNAL_URL no definida — auto-ping inactivo (local dev)');
+  }
+});
