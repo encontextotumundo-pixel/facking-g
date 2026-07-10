@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: bin-proxy
+    env: node
+    buildCommand: npm ci
+    startCommand: node server.js
+    plan: free
+    envVars:
+      - key: NODE_ENV
+        value: production
